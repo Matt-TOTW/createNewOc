@@ -8,6 +8,14 @@ const verbose = args.verbose || false;
 const componentName = args.name;
 const remoteOriginOfRepo = args.repo;
 
-createNewOc({ componentName, remoteOriginOfRepo, logger: console }).catch((error) => {
+async function run() {
+  await createNewOc({
+    componentName,
+    remoteOriginOfRepo,
+    logger: console
+  });
+}
+
+run().catch((error) => {
   verbose && console.error(error?.message ?? error ?? 'Something went wrong.');
 });

@@ -10,7 +10,7 @@ const sh = require('spawn-please');
 const TEMPLATE_STR = 'ocboilerplate';
 const REMOTE_REPO = `git@ssh.dev.azure.com:v3/guestlinelabs/Search/${TEMPLATE_STR}`;
 
-const removeFolder = (dirPath) => rm(dirPath, { recursive: true, force: true });
+const removePath = (targetPath) => rm(targetPath, { recursive: true, force: true });
 
 const noop = () => {};
 const emptyLogger = {
@@ -91,14 +91,14 @@ async function promptTemplateDirectory(rootPath, logger) {
   return response.template;
 }
 
-async function moveSelectedTemplateToRoot(rootPath, selectedDirName) {
+async function replaceRootWithTemplateContents(rootPath, selectedDirName) {
   const rootEntries = await readdir(rootPath, { withFileTypes: true });
 
   for (const entry of rootEntries) {
     if (entry.name === selectedDirName) {
       continue;
     }
-    await removeFolder(join(rootPath, entry.name));
+    await removePath(join(rootPath, entry.name));
   }
 
   const selectedPath = join(rootPath, selectedDirName);
@@ -108,7 +108,7 @@ async function moveSelectedTemplateToRoot(rootPath, selectedDirName) {
     await rename(join(selectedPath, entry.name), join(rootPath, entry.name));
   }
 
-  await removeFolder(selectedPath);
+  await removePath(selectedPath);
 }
 
 module.exports = async function createOc({
@@ -141,17 +141,19 @@ module.exports = async function createOc({
   const componentPath = join(cwd, componentName);
 
   logger.log(`Creating a new OC in ${chalk.green(componentPath)}`);
-  await sh('git', ['clone', remoteOriginOfRepo, '-b', branch], { cwd });
+  await sh('git', ['clone', remoteOriginOfRepo, '-b', branch, '--single-branch', '--depth', '1'], {
+    cwd
+  });
 
   const templateRoot = join(cwd, TEMPLATE_STR);
   const selectedTemplateDir = await promptTemplateDirectory(templateRoot, logger);
-  await moveSelectedTemplateToRoot(templateRoot, selectedTemplateDir);
+  await replaceRootWithTemplateContents(templateRoot, selectedTemplateDir);
 
   logger.log('Renaming folders and files from the template.');
   await cleanPackageJson(join(cwd, TEMPLATE_STR, 'OpenComponents', TEMPLATE_STR, 'package.json'));
   await rename(join(cwd, TEMPLATE_STR), componentPath);
-  await removeFolder(join(componentPath, '.git'));
-  await removeFolder(join(componentPath, 'templates'));
+  await removePath(join(componentPath, '.git'));
+  await removePath(join(componentPath, 'templates'));
 
   await renameFilesAndFolders(componentPath, componentName);
 

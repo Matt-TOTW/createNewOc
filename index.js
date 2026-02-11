@@ -167,18 +167,20 @@ module.exports = async function createOc({
 
   logger.log('');
   logger.log(`All done! OC created at ${componentPath}`);
-  logger.log('Start developing by typing:');
   logger.log('');
   logger.log(
     `Don't forget to ${chalk.cyan(
       'npm ci'
-    )} from both the OpenComponents and the OpenComponents/${componentName} folders`
+    )} from both the OpenComponents and the OpenComponents/${componentName} folders.`
   );
-  logger.log('');
-  logger.log('Check out the README for important information about your chosen template.');
+  logger.log(`You will probably also want to ${chalk.cyan('git init')}.`);
   logger.log('');
   logger.log(
-    `The project should be started by typing: ${chalk.cyan(
+    chalk.yellow('Check out the README for important information about your chosen template.')
+  );
+  logger.log('');
+  logger.log(
+    `The project should be started by typing ${chalk.cyan(
       'npm start'
     )} from the OpenComponents folder`
   );
